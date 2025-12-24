@@ -1,0 +1,24 @@
+#%PAM-1.0
+# Autenticación: huella dactilar O contraseña (ambos disponibles desde el inicio)
+# Huella primero: disponible desde el inicio, si no se usa o falla, continúa a contraseña
+auth       sufficient   pam_fprintd.so
+# Contraseña disponible como alternativa, con 3 intentos normales
+auth       sufficient   pam_unix.so try_first_pass nullok
+# Si ambas fallan, denegar acceso
+auth       required     pam_deny.so
+
+# Resto de la configuración (sin incluir login para auth, para evitar duplicados)
+auth       requisite    pam_nologin.so
+-auth      optional     pam_gnome_keyring.so
+-auth      optional     pam_kwallet5.so
+
+# Account, password y session de login (sin auth)
+account    include      system-local-login
+password   include      system-local-login
+-password  optional     pam_gnome_keyring.so use_authtok
+
+-session   optional     pam_systemd.so       class=greeter
+-session   optional     pam_elogind.so
+session    include      system-local-login
+-session   optional     pam_gnome_keyring.so auto_start
+-session   optional     pam_kwallet5.so      auto_start

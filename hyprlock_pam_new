@@ -1,0 +1,15 @@
+#%PAM-1.0
+# Autenticación: huella dactilar O contraseña (ambos disponibles desde el inicio)
+# Huella primero: disponible desde el inicio, si no se usa o falla, continúa a contraseña
+auth       sufficient   pam_fprintd.so
+# Contraseña disponible como alternativa, con 3 intentos normales
+auth       sufficient   pam_unix.so try_first_pass nullok
+# Si ambas fallan, denegar acceso
+auth       required     pam_deny.so
+
+# Resto de la configuración
+auth       requisite    pam_nologin.so
+account    include      system-local-login
+session    include      system-local-login
+password   include      system-local-login
+
